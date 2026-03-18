@@ -1,0 +1,19 @@
+variables:
+  MAVEN_OPTS: "-Dhttps.protocols=TLSv1.2 -Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository -Dorg.slf4j.simpleLogger.log.org.apache.maven.cli.transfer.Slf4jMavenTransferListener=WARN -Dorg.slf4j.simpleLogger.showDateTime=true -Djava.awt.headless=true"
+  MAVEN_CLI_OPTS: "--batch-mode"
+  POSTGRES_IMAGE: "postgres:18-alpine"
+  RABBITMQ_IMAGE: "rabbitmq:3-alpine"
+  MIRROR: "mirror.gcr.io/library"
+cache:
+  paths:
+    - .m2/repository
+
+stages:
+  - build
+
+build-modules:
+  stage: build
+  image: $MIRROR/maven:3.9.9-eclipse-temurin-21-alpine
+  script:
+    - mvn -f ./pom.xml $MAVEN_CLI_OPTS verify -s ci_settings.xml
+    - mvn -f ./pom.xml $MAVEN_CLI_OPTS deploy -pl :orng-errors-module,:orng-errors-starter -am -s ci_settings.xml
